@@ -1,5 +1,11 @@
 import type { MetadataRoute } from "next";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ipo-reaserch.vercel.app";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://iposcope-india.vercel.app";
+
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/"] }, sitemap: new URL("/sitemap.xml", siteUrl).toString(), host: siteUrl };
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
+    sitemap: new URL("/sitemap.xml", siteUrl).toString(),
+    host: siteUrl,
+  };
 }
