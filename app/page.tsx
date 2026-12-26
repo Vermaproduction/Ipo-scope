@@ -3,7 +3,7 @@ import Link from "next/link";
 const features = [
   { icon: "◷", title: "IPO calendar", text: "Upcoming, open and closed issues in one clean timeline." },
   { icon: "▤", title: "Company fundamentals", text: "Understand revenue, profitability, debt and cash flows from filings." },
-  { icon: "⌁", title: "GMP context", text: "Unofficial market indications with source, timestamp and history." },
+  { icon: "⌁", title: "Issue & listing context", text: "Understand issue timelines, official listing disclosures and post-listing facts." },
   { icon: "✦", title: "AI-assisted research", text: "Plain-language summaries grounded in documents and cited facts." },
   { icon: "◈", title: "Subscription tracking", text: "Track category-wise demand with update time and source context." },
   { icon: "⇩", title: "Research reports", text: "Readable company briefs with clear limitations and source references." },
