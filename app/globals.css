@@ -5,3 +5,11 @@
 @media(max-width:900px){.navlinks{gap:15px}.searchpill{display:none}.hero-grid{grid-template-columns:1fr .8fr;gap:20px}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.shell{padding:0 17px}.topbar .shell{font-size:10px}.header{height:66px}.brand{min-width:0}.brandname{font-size:16px}.brandtag{font-size:8px}.navlinks{display:none}.navright .btn{padding:9px 11px;font-size:11px}.hero{padding:37px 0 20px}.hero-grid{grid-template-columns:1fr}.hero h1{font-size:37px;letter-spacing:-1.7px}.hero p{font-size:13px}.insight-card{max-width:100%}.section{padding:22px 0}.section-title{font-size:19px}.content-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr 1fr}.feature{min-height:140px;padding:14px}.trustband{align-items:start;flex-direction:column}.footer-top,.footer-bottom{flex-direction:column}.pagehero h1{font-size:29px}}
 @media(max-width:390px){.feature-grid{grid-template-columns:1fr}.metrics{gap:9px}.metric{padding:13px}.metric strong{font-size:20px}}
+
+.pwa-wrap{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.pwa-install{border:0;border-radius:999px;background:#244eaf;color:#fff;padding:12px 17px;font-weight:800;font-size:12px;box-shadow:0 8px 24px #183b8b38;cursor:pointer}
+.pwa-install span{font-size:16px;margin-right:5px}
+.pwa-installed{position:fixed;right:18px;bottom:18px;z-index:60;background:#eaf7f2;color:#16845e;border:1px solid #ccebdd;border-radius:999px;padding:10px 14px;font-size:11px;font-weight:700}
+.pwa-help{width:min(310px,calc(100vw - 36px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 12px 34px #182b4d20;color:var(--ink)}
+.pwa-help strong{font:700 13px Manrope}.pwa-help p{font-size:11px;line-height:1.6;color:var(--muted)}.pwa-help button{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:8px 12px;font-size:11px;font-weight:700}
+@media(max-width:680px){.pwa-wrap,.pwa-installed{right:12px;bottom:12px}.pwa-install{padding:11px 14px}}
