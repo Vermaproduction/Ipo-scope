@@ -1,61 +1,62 @@
 import Link from "next/link";
+import { getIpoFeed, formatIpoDate, type IpoRecord } from "../lib/ipos";
 
-const features = [
-  { icon: "◷", title: "IPO calendar", text: "Upcoming, open and closed issues in one clean timeline." },
-  { icon: "▤", title: "Company fundamentals", text: "Understand revenue, profitability, debt and cash flows from filings." },
-  { icon: "⌁", title: "IPO GMP explained", text: "Learn what grey market premium means, why it is unofficial and why it cannot predict listing performance." },
-  { icon: "✦", title: "AI-assisted research", text: "Plain-language summaries grounded in documents and cited facts." },
-  { icon: "◈", title: "Subscription tracking", text: "Track category-wise demand with update time and source context." },
-  { icon: "⇩", title: "Research reports", text: "Readable company briefs with clear limitations and source references." },
-];
+export const revalidate = 3600;
 
-function Metric({label,icon,detail}:{label:string;icon:string;detail:string}) {
-  return <div className="metric"><div className="metric-top"><span>{label}</span><span className="metric-icon">{icon}</span></div><strong>—</strong><small className="pending">{detail}</small></div>;
+function Metric({label,value,detail}:{label:string;value:string|number;detail:string}) {
+  return <div className="metric"><div className="metric-top"><span>{label}</span></div><strong>{value}</strong><small className="pending">{detail}</small></div>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const feed = await getIpoFeed();
+  const issues = (feed.issues || []).filter((item) => item && item.name);
+  const open = issues.filter((x) => x.status === "open");
+  const upcoming = issues.filter((x) => x.status === "upcoming");
+  const awaiting = issues.filter((x) => x.status === "awaiting");
+  const updated = feed.meta?.updated_at ? new Date(feed.meta.updated_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "Unavailable";
+  const preview = [...open, ...upcoming].slice(0, 4);
   return <>
     <div className="topbar"><div className="shell"><span><strong>IPOSCOPE INDIA</strong> &nbsp;Independent IPO information workspace</span><span>Research clearly. Verify every number.</span></div></div>
     <header className="header"><div className="shell navrow">
       <Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link>
       <nav className="navlinks"><Link className="active" href="/">Overview</Link><Link href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></nav>
-      <div className="navright"><span className="searchpill">⌕ &nbsp; Search IPOs</span><Link className="btn" href="/ipos">Explore IPOs <span>↗</span></Link></div>
+      <div className="navright"><span className="searchpill">⌕ &nbsp; IPO data</span><Link className="btn" href="/ipos">Explore IPOs <span>↗</span></Link></div>
     </div></header>
     <main>
       <section className="hero"><div className="shell hero-grid">
-        <div><div className="eyebrow"><i className="dot"/> A clearer view of India's IPO market</div>
+        <div><div className="eyebrow"><i className="dot"/> India's IPO market, with source links</div>
           <h1>Clarity before<br/>the <em>IPO noise.</em></h1>
-          <p>One thoughtful workspace for Mainboard and SME IPO research. Explore company fundamentals, issue details, subscription trends and educational IPO GMP context — with sources, timestamps and clear risk labels.</p>
-          <div className="hero-actions"><Link className="btn" href="/ipos">Explore IPO calendar <span>→</span></Link><Link className="btn secondary" href="/methodology">How our research works</Link></div>
-          <div className="hero-note">Independent information platform · Not investment advice · Verify details from official filings</div>
+          <p>Explore Mainboard and SME IPO issue information, bidding schedules, price bands, lot sizes and offer-document links. Facts are attributed to public exchange and regulatory disclosures, with clear freshness labels.</p>
+          <div className="hero-actions"><Link className="btn" href="/ipos">Explore IPO calendar <span>→</span></Link><Link className="btn secondary" href="/methodology">How our data works</Link></div>
+          <div className="hero-note">Independent information platform · No application or investment recommendations</div>
         </div>
-        <aside className="insight-card"><div className="card-head"><strong>IPO market snapshot</strong><span className="live-tag">DATA CONNECTOR PENDING</span></div>
-          <div className="insight-main"><div className="insight-label">Verified live IPO data</div><div className="insight-value">Coming soon</div><div className="insight-sub">Live figures will appear after source validation is connected.</div>
+        <aside className="insight-card"><div className="card-head"><strong>IPO market snapshot</strong><span className="live-tag">{issues.length ? "SOURCE CONNECTED" : "SOURCE UNAVAILABLE"}</span></div>
+          <div className="insight-main"><div className="insight-label">Tracked issue records</div><div className="insight-value">{issues.length}</div><div className="insight-sub">Latest source update: {updated} IST</div>
             <div className="mini-bars"><i style={{height:"25%"}}/><i style={{height:"38%"}}/><i style={{height:"31%"}}/><i style={{height:"54%"}}/><i style={{height:"46%"}}/><i style={{height:"67%"}}/><i style={{height:"58%"}}/><i style={{height:"82%"}}/><i style={{height:"70%"}}/></div>
-          </div><div className="card-foot"><span>Illustrative visual only</span><span>No live values displayed</span></div>
+          </div><div className="card-foot"><span>Exchange / filing sourced</span><span>Not a forecast</span></div>
         </aside>
       </div></section>
 
-      <section className="section"><div className="shell"><div className="section-head"><div><div className="section-kicker">At a glance</div><h2 className="section-title">The IPO market, without the guesswork</h2><div className="section-desc">Live metrics will populate only when a reliable source is connected and verified.</div></div><Link className="textlink" href="/methodology">Data standards →</Link></div>
-        <div className="metrics"><Metric label="Upcoming IPOs" icon="◷" detail="Awaiting verified calendar feed"/><Metric label="Currently open" icon="↗" detail="Awaiting exchange / registrar data"/><Metric label="Mainboard issues" icon="▥" detail="No unverified count shown"/><Metric label="SME issues" icon="▦" detail="No unverified count shown"/></div>
+      <section className="section"><div className="shell"><div className="section-head"><div><div className="section-kicker">At a glance</div><h2 className="section-title">Current IPO activity</h2><div className="section-desc">Counts reflect the latest source feed, not future estimates.</div></div><Link className="textlink" href="/ipos">Full calendar →</Link></div>
+        <div className="metrics"><Metric label="Open IPOs" value={open.length} detail="Bidding status in source"/><Metric label="Upcoming IPOs" value={upcoming.length} detail="Announced in source"/><Metric label="Awaiting listing" value={awaiting.length} detail="Post-close status"/><Metric label="Total records" value={issues.length} detail="Feed coverage window"/></div>
+      </div></section>
+
+      <section className="section"><div className="shell"><div className="section-head"><div><div className="section-kicker">LATEST SOURCE RECORDS</div><h2 className="section-title">Open and upcoming issues</h2><div className="section-desc">Check original documents before relying on any date or price band.</div></div><Link className="textlink" href="/ipos">View all →</Link></div>
+        {preview.length ? <div className="feature-grid">{preview.map((ipo: IpoRecord)=><article className="feature" key={ipo.id || ipo.name}><span className="outline-note">{ipo.board || "IPO"} · {ipo.status || "Status unavailable"}</span><h3>{ipo.brand || ipo.name}</h3><p>Bid window: {formatIpoDate(ipo.dates?.open)} – {formatIpoDate(ipo.dates?.close)}</p><p>Price band: {ipo.price_band?.text || (ipo.price_band?.min != null && ipo.price_band?.max != null ? `₹${ipo.price_band.min}–₹${ipo.price_band.max}` : "Not announced")}</p></article>)}</div> : <div className="panel"><div className="empty-state"><strong>No open or upcoming issue in the current source feed</strong><p>Check the complete calendar for recently closed or listed issues.</p></div></div>}
       </div></section>
 
       <section className="section"><div className="shell content-grid">
-        <div className="panel"><div className="panel-head"><strong>IPO calendar</strong><Link className="textlink" href="/ipos">View calendar →</Link></div><div className="empty-state"><div className="empty-icon">◷</div><strong>Your IPO watchlist starts here</strong><p>IPO schedules, price bands, lot sizes and issue dates will be listed here after the official-data pipeline is connected.</p><span className="outline-note">No sample or fabricated IPO listings</span></div></div>
-        <div className="panel"><div className="panel-head"><strong>Source verification</strong><span>Our priority</span></div><div className="source-list">
-          <div className="source-row"><span className="source-icon">N</span><span className="source-copy"><strong>NSE & BSE disclosures</strong><small>Primary exchange information</small></span><span className="status">TO CONNECT</span></div>
-          <div className="source-row"><span className="source-icon">S</span><span className="source-copy"><strong>SEBI filings</strong><small>Offer documents and regulatory disclosures</small></span><span className="status">TO CONNECT</span></div>
-          <div className="source-row"><span className="source-icon">R</span><span className="source-copy"><strong>Registrar updates</strong><small>Issue status and subscription data</small></span><span className="status">TO CONNECT</span></div>
-          <div className="source-row"><span className="source-icon">G</span><span className="source-copy"><strong>GMP sources</strong><small>Unofficial third-party context; subject to regulatory review</small></span><span className="status">TO VERIFY</span></div>
+        <div className="panel"><div className="panel-head"><strong>Data coverage</strong><Link className="textlink" href="/methodology">Methodology →</Link></div><div className="source-list">
+          <div className="source-row"><span className="source-icon">N</span><span className="source-copy"><strong>NSE disclosures</strong><small>IPO issue dates and terms</small></span><span className="status">ATTRIBUTED</span></div>
+          <div className="source-row"><span className="source-icon">B</span><span className="source-copy"><strong>BSE public issues</strong><small>IPO issue information</small></span><span className="status">ATTRIBUTED</span></div>
+          <div className="source-row"><span className="source-icon">S</span><span className="source-copy"><strong>SEBI filings</strong><small>DRHP / RHP document links</small></span><span className="status">LINKED WHERE AVAILABLE</span></div>
+          <div className="source-row"><span className="source-icon">G</span><span className="source-copy"><strong>GMP and listing predictions</strong><small>Not published by IPOScope</small></span><span className="status">NOT PROVIDED</span></div>
         </div></div>
+        <div className="panel"><div className="panel-head"><strong>Research workspace</strong><span>Evidence first</span></div><div className="empty-state"><strong>Company research is the next module</strong><p>Financial analysis must be built from the actual offer documents and audited statements. No generated company ratings or unsupported predictions are displayed.</p><Link className="textlink" href="/research">Open research desk →</Link></div></div>
       </div></section>
 
-      <section className="section"><div className="shell"><div className="section-head"><div><div className="section-kicker">Built for better understanding</div><h2 className="section-title">Everything important, in one place</h2><div className="section-desc">A research-first toolkit for exploring public IPO information.</div></div></div>
-        <div className="feature-grid">{features.map((f)=><article className="feature" key={f.title}><span className="feature-icon">{f.icon}</span><h3>{f.title}</h3><p>{f.text}</p></article>)}</div>
-      </div></section>
-
-      <section className="section"><div className="shell"><div className="trustband"><div><strong>Numbers should come with evidence.</strong><p>Every important data point is designed to carry its source, reporting period, last-updated time and verification status. If information cannot be confirmed, it will be marked unavailable.</p></div><Link className="btn secondary" href="/methodology">Read our standards ↗</Link></div></div></section>
+      <section className="section"><div className="shell"><div className="trustband"><div><strong>Numbers should come with evidence.</strong><p>IPO data is refreshed from the upstream daily dataset and cached on this site for up to one hour. Original exchange and issuer documents prevail.</p></div><Link className="btn secondary" href="/methodology">Read our standards ↗</Link></div></div></section>
     </main>
-    <footer className="footer"><div className="shell"><div className="footer-top"><div><Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link><p className="footer-copy">IPOScope India is an independent information and research platform. Data availability depends on source access, publication timing and verification. IPO GMP (grey market premium) is unofficial, may be unreliable and is not a guaranteed listing outcome or investment signal.</p></div><div className="footer-links"><Link href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IPOScope India. All rights reserved.</span><span>For information only · Not investment advice</span></div></div></footer>
+    <footer className="footer"><div className="shell"><div className="footer-top"><div><Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link><p className="footer-copy">IPOScope India is an independent information platform. Data is attributed to public sources and may change; verify with original disclosures. This site does not provide application, purchase or sale recommendations. IPO GMP is unofficial and is not published here.</p></div><div className="footer-links"><Link href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IPOScope India. All rights reserved.</span><span>Information only</span></div></div></footer>
   </>;
 }
