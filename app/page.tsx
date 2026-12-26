@@ -3,7 +3,7 @@ import Link from "next/link";
 const features = [
   { icon: "◷", title: "IPO calendar", text: "Upcoming, open and closed issues in one clean timeline." },
   { icon: "▤", title: "Company fundamentals", text: "Understand revenue, profitability, debt and cash flows from filings." },
-  { icon: "⌁", title: "Issue & listing context", text: "Understand issue timelines, official listing disclosures and post-listing facts." },
+  { icon: "⌁", title: "IPO GMP explained", text: "Learn what grey market premium means, why it is unofficial and why it cannot predict listing performance." },
   { icon: "✦", title: "AI-assisted research", text: "Plain-language summaries grounded in documents and cited facts." },
   { icon: "◈", title: "Subscription tracking", text: "Track category-wise demand with update time and source context." },
   { icon: "⇩", title: "Research reports", text: "Readable company briefs with clear limitations and source references." },
@@ -25,7 +25,7 @@ export default function Home() {
       <section className="hero"><div className="shell hero-grid">
         <div><div className="eyebrow"><i className="dot"/> A clearer view of India's IPO market</div>
           <h1>Clarity before<br/>the <em>IPO noise.</em></h1>
-          <p>One thoughtful workspace for Mainboard and SME IPO research. Explore company fundamentals, issue details, subscription trends and unofficial GMP context — with sources and timestamps kept visible.</p>
+          <p>One thoughtful workspace for Mainboard and SME IPO research. Explore company fundamentals, issue details, subscription trends and educational IPO GMP context — with sources, timestamps and clear risk labels.</p>
           <div className="hero-actions"><Link className="btn" href="/ipos">Explore IPO calendar <span>→</span></Link><Link className="btn secondary" href="/methodology">How our research works</Link></div>
           <div className="hero-note">Independent information platform · Not investment advice · Verify details from official filings</div>
         </div>
@@ -46,7 +46,7 @@ export default function Home() {
           <div className="source-row"><span className="source-icon">N</span><span className="source-copy"><strong>NSE & BSE disclosures</strong><small>Primary exchange information</small></span><span className="status">TO CONNECT</span></div>
           <div className="source-row"><span className="source-icon">S</span><span className="source-copy"><strong>SEBI filings</strong><small>Offer documents and regulatory disclosures</small></span><span className="status">TO CONNECT</span></div>
           <div className="source-row"><span className="source-icon">R</span><span className="source-copy"><strong>Registrar updates</strong><small>Issue status and subscription data</small></span><span className="status">TO CONNECT</span></div>
-          <div className="source-row"><span className="source-icon">G</span><span className="source-copy"><strong>GMP sources</strong><small>Unofficial indications, separately labelled</small></span><span className="status">TO VERIFY</span></div>
+          <div className="source-row"><span className="source-icon">G</span><span className="source-copy"><strong>GMP sources</strong><small>Unofficial third-party context; subject to regulatory review</small></span><span className="status">TO VERIFY</span></div>
         </div></div>
       </div></section>
 
@@ -56,6 +56,6 @@ export default function Home() {
 
       <section className="section"><div className="shell"><div className="trustband"><div><strong>Numbers should come with evidence.</strong><p>Every important data point is designed to carry its source, reporting period, last-updated time and verification status. If information cannot be confirmed, it will be marked unavailable.</p></div><Link className="btn secondary" href="/methodology">Read our standards ↗</Link></div></div></section>
     </main>
-    <footer className="footer"><div className="shell"><div className="footer-top"><div><Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link><p className="footer-copy">IPOScope India is an independent information and research platform. Data availability depends on source access, publication timing and verification. Unofficial GMP is not an exchange quote or a guaranteed listing outcome.</p></div><div className="footer-links"><Link href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IPOScope India. All rights reserved.</span><span>For information only · Not investment advice</span></div></div></footer>
+    <footer className="footer"><div className="shell"><div className="footer-top"><div><Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link><p className="footer-copy">IPOScope India is an independent information and research platform. Data availability depends on source access, publication timing and verification. IPO GMP (grey market premium) is unofficial, may be unreliable and is not a guaranteed listing outcome or investment signal.</p></div><div className="footer-links"><Link href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IPOScope India. All rights reserved.</span><span>For information only · Not investment advice</span></div></div></footer>
   </>;
 }
