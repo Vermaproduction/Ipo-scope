@@ -15,6 +15,10 @@ export type IpoRecord = {
   about?: string | null;
   prospectus?: { rhp?: string | null; drhp?: string | null } | null;
   documents?: Array<{ kind?: string; title?: string; filed_on?: string; url?: string }> | null;
+  subscription?: { qib?: number | string; nii?: number | string; retail?: number | string; total?: number | string; updated_at?: string } | null;
+  gmp?: { value?: number; source?: string; updated_at?: string; history?: Array<{ date: string; value: number; source?: string }> } | null;
+  listing_price?: number | null;
+  listing_gain_percent?: number | null;
 };
 
 export type IpoFeed = {
