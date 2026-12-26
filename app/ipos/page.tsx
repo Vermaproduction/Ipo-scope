@@ -22,12 +22,6 @@ const inr = (n?: number | null) => n == null || !Number.isFinite(n) ? "Not avail
 const pct = (n?: number | null) => n == null || !Number.isFinite(n) ? "Not available" : `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 const dateValue = (s?: string | null) => s ? new Date(`${s}T00:00:00+05:30`).getTime() || 0 : 0;
 const safeText = (v?: string | number | null) => v == null || v === "" ? "Not published" : String(v);
-function estimatedGain(ipo: ExtendedIpo) {
-  const gmp = ipo.gmp?.value;
-  const upper = ipo.price_band?.max;
-  if (gmp == null || upper == null || upper <= 0) return null;
-  return { price: upper + gmp, percent: gmp / upper * 100, lot: ipo.lot_size ? gmp * ipo.lot_size : null };
-}
 function Subscription({ ipo }: { ipo: ExtendedIpo }) {
   const s = ipo.subscription;
   return <div className="subscription-grid">
@@ -39,15 +33,15 @@ function Subscription({ ipo }: { ipo: ExtendedIpo }) {
 }
 function GmpCell({ ipo }: { ipo: ExtendedIpo }) {
   const history = ipo.gmp?.history || [];
-  const estimate = estimatedGain(ipo);
   return <div className="gmp-cell">
     <strong>{ipo.gmp?.value == null ? "Not reported" : inr(ipo.gmp.value)}</strong>
+    <small>{ipo.gmp?.source ? `Source: ${ipo.gmp.source}` : "Unofficial source unavailable"}</small>
     <details className="history-details">
       <summary>GMP history</summary>
-      {history.length ? <ul>{history.slice().sort((a,b)=>dateValue(b.date)-dateValue(a.date)).map((h,i)=><li key={i}><span>{formatIpoDate(h.date)}</span><b>{inr(h.value)}</b>{h.source ? <small>{h.source}</small> : null}</li>)}</ul> : <p>No verified GMP history has been connected for this IPO yet. No value is being guessed.</p>}
+      {history.length ? <ul>{history.slice().sort((a,b)=>dateValue(b.date)-dateValue(a.date)).map((h,i)=><li key={i}><span>{formatIpoDate(h.date)}</span><b>{inr(h.value)}</b>{h.source ? <small>{h.source}</small> : null}</li>)}</ul> : <p>No GMP history is available for this IPO. No value is being guessed.</p>}
       <small>{ipo.gmp?.updated_at ? `Last updated: ${new Date(ipo.gmp.updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST` : "Last update: no GMP source record"}</small>
     </details>
-    {estimate ? <small className="gain-note">Est. gain: {pct(estimate.percent)} · {estimate.lot == null ? "Lot estimate unavailable" : `${inr(estimate.lot)} / lot`}</small> : <small className="gain-note">Estimated gain: Awaiting a sourced GMP value</small>}
+    <small className="gain-note">Unofficial grey-market indication only; not an exchange price or listing forecast.</small>
   </div>;
 }
 function IpoRow({ ipo, closed=false }: { ipo: ExtendedIpo; closed?: boolean }) {
@@ -73,7 +67,7 @@ function Section({ title, subtitle, items, closed=false }: { title:string; subti
     <div className="section-head"><div><div className="section-kicker">IPOSCOPE TRACKER</div><h2 className="section-title">{title}</h2><div className="section-desc">{subtitle} · {items.length} IPOs</div></div></div>
     {items.length ? <div className="ipo-table-wrap"><table className="ipo-table"><thead><tr>
       <th>IPO / Company</th><th>Price band</th><th>Lot size</th><th>Minimum investment</th><th>Open / Close</th>
-      {!closed ? <><th>Subscription</th><th>Reported GMP / Estimated gain</th></> : <><th>Listing price</th><th>Actual listing gain</th></>}
+      {!closed ? <><th>Subscription</th><th>Reported GMP</th></> : <><th>Listing price</th><th>Actual listing gain</th></>}
       <th>Source</th>
     </tr></thead><tbody>{items.map(ipo=><IpoRow key={ipo.id || ipo.name} ipo={ipo} closed={closed}/>)}</tbody></table></div> : <div className="panel"><div className="empty-state"><strong>No IPOs in this section in the latest source update</strong><p>The table will populate when the upstream feed reports matching records.</p></div></div>}
   </section>;
@@ -96,17 +90,17 @@ export default async function IposPage() {
     </div></header>
     <main className="shell">
       <section className="pagehero"><div className="eyebrow">◷ &nbsp; PRIMARY MARKET TRACKER</div><h1>IPO Calendar & Research</h1>
-        <p>Open, upcoming and recently closed IPOs in one clean view. Compare issue terms, subscription status, reported GMP, estimated gain and actual listing outcomes where verified.</p>
+        <p>Open, upcoming and recently closed IPOs in one clean view. Compare issue terms, subscription status, reported GMP and actual listing outcomes where verified.</p>
       </section>
-      <div className="trustband ipo-freshness"><div><strong>{all.length ? "Public IPO feed connected" : "IPO feed temporarily unavailable"}</strong><p>Source timestamp: {updated} IST · Site cache refresh: every 30 minutes. Live subscription and GMP feeds are separate and are shown only when a verifiable source is connected.</p></div><span className="outline-note">Latest 4 closed IPOs only</span></div>
+      <div className="trustband ipo-freshness"><div><strong>{all.length ? "Public IPO feed connected" : "IPO feed temporarily unavailable"}</strong><p>Source timestamp: {updated} IST · Site cache refresh: every 30 minutes. Subscription and reported GMP are supplied through EJI API when available; missing values remain unpublished rather than guessed.</p></div><span className="outline-note">Latest 4 closed IPOs only</span></div>
       <Section title="Open IPOs" subtitle="Currently accepting applications, based on source status" items={open}/>
       <Section title="Upcoming IPOs" subtitle="Announced issues with opening and closing dates" items={upcoming}/>
       <Section title="Recently Closed IPOs" subtitle="Latest four closed issues only; listing outcomes shown when published" items={closed} closed/>
       <section className="prose ipo-method">
-        <h2>How estimated gain is calculated</h2>
-        <p>When a sourced GMP value is available, estimated listing price = upper issue price + reported GMP. Estimated gain percentage = GMP ÷ upper issue price × 100. Estimated gain per lot = GMP × lot size. These are arithmetic scenarios based on an unofficial, volatile grey-market indication—not guaranteed listing prices or returns.</p>
+        <h2>Subscription data source and coverage</h2>
+        <p>Subscription figures are sourced from NSE data through EJI API. BSE-only issues and bids placed on BSE may be missing; SME category-wise subscription multiples may also be unavailable. Check the relevant exchange disclosure for the latest official position.</p>
         <h2>Reported GMP and its history</h2>
-        <p>Tap “GMP history” in an IPO row to see dated observations, source attribution and the last update time. GMP is not published by NSE or BSE as an official price. If a source and timestamp are unavailable, IPOScope displays “Not reported” instead of inventing a figure.</p>
+        <p>Tap “GMP history” in an IPO row to see dated observations, source attribution and the last update time. GMP is not an official NSE or BSE price and is not a listing forecast. IPOScope identifies the reported source and timestamp where available. If a source value is missing, the site displays “Not reported” rather than inventing a figure.</p>
         <h2>Research status</h2>
         <p>Company research signals will be published only after reviewing offer documents, business history, audited financials, debt, valuation, risks and relevant market data. Until that evidence is recorded, the status remains “Evidence review pending”; no automatic buy/sell instruction is issued.</p>
         <p>Data source for IPO issue facts: <a href="https://rahulgokhale.in/api/" target="_blank" rel="noopener noreferrer">public IPO feed documentation</a>. Verify dates, issue terms and listing outcomes against the issuer and exchange disclosures. Information is educational and may be delayed or incomplete.</p>
