@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import PwaTools from "./components/pwa-tools";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ipo-reaserch.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://iposcope-india.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     siteName: "IPOScope India",
     title: "IPOScope India — Clarity before the IPO noise",
     description: "India IPO calendar, Mainboard and SME IPO research, official issue updates and educational IPO GMP explainers with transparent limitations.",
+    url: siteUrl,
   },
   robots: { index: true, follow: true },
 };
