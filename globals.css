@@ -13,3 +13,18 @@
 .pwa-help{width:min(310px,calc(100vw - 36px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 12px 34px #182b4d20;color:var(--ink)}
 .pwa-help strong{font:700 13px Manrope}.pwa-help p{font-size:11px;line-height:1.6;color:var(--muted)}.pwa-help button{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:8px 12px;font-size:11px;font-weight:700}
 @media(max-width:680px){.pwa-wrap,.pwa-installed{right:12px;bottom:12px}.pwa-install{padding:11px 14px}}
+
+/* IPO tracker table */
+.ipo-section{margin:30px 0 38px}.ipo-table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #1e35500a}
+.ipo-table{width:100%;min-width:1120px;border-collapse:separate;border-spacing:0;font-size:11px;text-align:left}
+.ipo-table th{position:sticky;top:0;background:#f4f7fc;color:#63738d;font-size:10px;letter-spacing:.35px;text-transform:uppercase;padding:13px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ipo-table td{padding:14px 12px;border-bottom:1px solid #edf1f6;vertical-align:top;color:#52627a;line-height:1.55}
+.ipo-table tr:last-child td{border-bottom:0}.ipo-table tbody tr:hover{background:#fbfcff}
+.ipo-table td b{color:var(--ink);font-weight:700}.ipo-table td small{display:block;color:#8996a8;font-size:10px;margin-top:4px}
+.company-cell{min-width:190px}.company-cell>b{display:block;font:700 12px Manrope}.company-cell small{max-width:180px}
+.research-pending{display:inline-block;margin-top:7px;padding:4px 7px;border-radius:7px;background:#fff6e8;color:#98651e;font-size:9px}
+.subscription-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 9px;min-width:115px}.subscription-grid span{font-size:10px;color:#8591a3}.subscription-grid b{color:#42536d!important}
+.gmp-cell{min-width:180px}.gmp-cell>strong{font:700 12px Manrope;color:#53637b}
+.history-details{margin-top:6px}.history-details summary{color:var(--blue);font-size:10px;font-weight:700;cursor:pointer}.history-details p,.history-details small{font-size:10px;color:#8a96a7;line-height:1.55}.history-details ul{list-style:none;padding:0;margin:8px 0}.history-details li{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #f0f3f7;font-size:10px}.history-details li span{color:#7c899b}.history-details li b{margin-left:auto}.history-details li small{width:100%;margin:0}
+.gain-note{color:#8a6b32!important}.ipo-freshness{margin:0 0 22px}.ipo-method{margin:34px 0}
+@media(max-width:680px){.ipo-section{margin:24px 0 30px}.ipo-table{min-width:1080px}.ipo-freshness{padding:16px}.ipo-method{padding:18px}}
