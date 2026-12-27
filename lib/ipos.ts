@@ -10,6 +10,7 @@ export type IpoRecord = {
   issue_price?: { min?: number | null; max?: number | null; text?: string | null } | null;
   lot_size?: number | null;
   min_investment?: number | null;
+  issue_size?: string | number | null;
   dates?: { open?: string | null; close?: string | null; allotment?: string | null; listing?: string | null; listing_expected?: boolean; allotment_expected?: boolean } | null;
   industry?: string | null;
   about?: string | null;
