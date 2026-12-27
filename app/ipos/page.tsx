@@ -1,111 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { formatIpoDate, formatRupees, getIpoFeed, type IpoRecord } from "../../lib/ipos";
+import { getIpoFeed } from "../../lib/ipos";
+import IpoDashboard from "../../components/ipo-dashboard";
 
 export const revalidate = 1800;
 export const metadata: Metadata = {
-  title: "IPO Calendar, GMP & Estimated Gain India",
-  description: "Track open, upcoming and recently closed Indian IPOs with issue price, lot size, subscription, reported GMP history and clearly labelled estimated gain.",
-  keywords: ["IPO calendar India", "IPO GMP today", "IPO estimated gain", "upcoming IPO", "IPO subscription", "IPO listing price"],
+  title: "Live IPO Calendar & Reported GMP India",
+  description: "Browse open, upcoming and recently closed Indian IPOs with issue details, subscription data, reported unofficial GMP, source timestamps and transparent data limitations.",
+  keywords: ["IPO calendar India", "IPO GMP today", "upcoming IPO India", "live IPO tracker", "IPO subscription", "Mainboard IPO", "SME IPO", "reported IPO GMP"],
   alternates: { canonical: "/ipos" },
-  openGraph: { title: "IPO Calendar & GMP | IPOScope India", description: "IPO issue details, GMP history and transparent estimated-gain calculations." }
+  openGraph: { title: "Live IPO Calendar & Reported GMP | IPOScope India", description: "Search IPOs, compare issue details and view source-labelled reported GMP where available." }
 };
-
-type ExtendedIpo = IpoRecord & {
-  subscription?: { qib?: number | string; nii?: number | string; retail?: number | string; total?: number | string; updated_at?: string };
-  gmp?: { value?: number; source?: string; updated_at?: string; history?: Array<{ date: string; value: number; source?: string }> };
-  listing_price?: number;
-  listing_gain_percent?: number;
-};
-
-const inr = (n?: number | null) => n == null || !Number.isFinite(n) ? "Not available" : formatRupees(n);
-const pct = (n?: number | null) => n == null || !Number.isFinite(n) ? "Not available" : `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
-const dateValue = (s?: string | null) => s ? new Date(`${s}T00:00:00+05:30`).getTime() || 0 : 0;
-const safeText = (v?: string | number | null) => v == null || v === "" ? "Not published" : String(v);
-function Subscription({ ipo }: { ipo: ExtendedIpo }) {
-  const s = ipo.subscription;
-  return <div className="subscription-grid">
-    <span>QIB <b>{safeText(s?.qib)}{s?.qib != null ? "x" : ""}</b></span>
-    <span>NII <b>{safeText(s?.nii)}{s?.nii != null ? "x" : ""}</b></span>
-    <span>Retail <b>{safeText(s?.retail)}{s?.retail != null ? "x" : ""}</b></span>
-    <span>Total <b>{safeText(s?.total)}{s?.total != null ? "x" : ""}</b></span>
-  </div>;
-}
-function GmpCell({ ipo }: { ipo: ExtendedIpo }) {
-  const history = ipo.gmp?.history || [];
-  return <div className="gmp-cell">
-    <strong>{ipo.gmp?.value == null ? "Not reported" : inr(ipo.gmp.value)}</strong>
-    <small>{ipo.gmp?.source ? `Source: ${ipo.gmp.source}` : "Unofficial source unavailable"}</small>
-    <details className="history-details">
-      <summary>GMP history</summary>
-      {history.length ? <ul>{history.slice().sort((a,b)=>dateValue(b.date)-dateValue(a.date)).map((h,i)=><li key={i}><span>{formatIpoDate(h.date)}</span><b>{inr(h.value)}</b>{h.source ? <small>{h.source}</small> : null}</li>)}</ul> : <p>No GMP history is available for this IPO. No value is being guessed.</p>}
-      <small>{ipo.gmp?.updated_at ? `Last updated: ${new Date(ipo.gmp.updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST` : "Last update: no GMP source record"}</small>
-    </details>
-    <small className="gain-note">Unofficial grey-market indication only; not an exchange price or listing forecast.</small>
-  </div>;
-}
-function IpoRow({ ipo, closed=false }: { ipo: ExtendedIpo; closed?: boolean }) {
-  const upper = ipo.price_band?.max;
-  const actualGain = ipo.listing_price != null && upper != null && upper > 0 ? (ipo.listing_price - upper) / upper * 100 : null;
-  const min = ipo.min_investment ?? (upper != null && ipo.lot_size ? upper * ipo.lot_size : null);
-  const priceBand = ipo.price_band?.text || (ipo.price_band?.min != null && upper != null ? `₹${ipo.price_band.min} – ₹${upper}` : "Not announced");
-  return <tr>
-    <td className="company-cell"><b>{ipo.brand || ipo.name}</b><small>{ipo.board || "IPO"} · {ipo.name}</small><span className="research-pending">Research status: {ipo.status === "listed" ? "Historical record" : "Evidence review pending"}</span></td>
-    <td>{priceBand}</td>
-    <td>{ipo.lot_size ? `${ipo.lot_size} shares` : "Not announced"}</td>
-    <td>{inr(min)}</td>
-    <td><b>{formatIpoDate(ipo.dates?.open)}</b><small>Closes: {formatIpoDate(ipo.dates?.close)}</small></td>
-    {!closed ? <td><Subscription ipo={ipo}/></td> : null}
-    {!closed ? <td><GmpCell ipo={ipo}/></td> : null}
-    {closed ? <td><b>{ipo.listing_price == null ? (ipo.status === "listed" ? "Not in source feed" : "Listing pending") : inr(ipo.listing_price)}</b><small>{ipo.status === "listed" ? "Actual listing price" : "Expected listing date: " + formatIpoDate(ipo.dates?.listing)}</small></td> : null}
-    {closed ? <td><b>{actualGain == null ? "Not verifiable" : pct(actualGain)}</b><small>Vs. upper issue price</small></td> : null}
-    <td>{ipo.prospectus?.rhp || ipo.prospectus?.drhp ? <a className="textlink" href={ipo.prospectus.rhp || ipo.prospectus.drhp || "#"} target="_blank" rel="noopener noreferrer">Offer document ↗</a> : "—"}</td>
-  </tr>;
-}
-function Section({ title, subtitle, items, closed=false }: { title:string; subtitle:string; items:ExtendedIpo[]; closed?:boolean }) {
-  return <section className="ipo-section">
-    <div className="section-head"><div><div className="section-kicker">IPOSCOPE TRACKER</div><h2 className="section-title">{title}</h2><div className="section-desc">{subtitle} · {items.length} IPOs</div></div></div>
-    {items.length ? <div className="ipo-table-wrap"><table className="ipo-table"><thead><tr>
-      <th>IPO / Company</th><th>Price band</th><th>Lot size</th><th>Minimum investment</th><th>Open / Close</th>
-      {!closed ? <><th>Subscription</th><th>Reported GMP</th></> : <><th>Listing price</th><th>Actual listing gain</th></>}
-      <th>Source</th>
-    </tr></thead><tbody>{items.map(ipo=><IpoRow key={ipo.id || ipo.name} ipo={ipo} closed={closed}/>)}</tbody></table></div> : <div className="panel"><div className="empty-state"><strong>No IPOs in this section in the latest source update</strong><p>The table will populate when the upstream feed reports matching records.</p></div></div>}
-  </section>;
-}
 
 export default async function IposPage() {
   const feed = await getIpoFeed();
-  const all = (feed.issues || []).filter(x=>x && x.name) as ExtendedIpo[];
-  const open = all.filter(x=>x.status === "open").sort((a,b)=>dateValue(a.dates?.close)-dateValue(b.dates?.close));
-  const upcoming = all.filter(x=>x.status === "upcoming").sort((a,b)=>dateValue(a.dates?.open)-dateValue(b.dates?.open));
-  const closed = all.filter(x=>x.status === "awaiting" || x.status === "listed")
-    .sort((a,b)=>dateValue(b.dates?.close)-dateValue(a.dates?.close)).slice(0,4);
+  const issues = (feed.issues || []).filter(x=>x && x.name);
   const updated = feed.meta?.updated_at ? new Date(feed.meta.updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}) : "Unavailable";
   return <>
-    <div className="topbar"><div className="shell"><span><strong>IPOSCOPE INDIA</strong> &nbsp;IPO data & research</span><span>Evidence first · Updated from public feed</span></div></div>
+    <div className="topbar"><div className="shell"><span><strong>IPOSCOPE INDIA</strong> &nbsp;IPO data & research</span><span>Evidence first · Source-labelled information</span></div></div>
     <header className="header"><div className="shell navrow">
       <Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link>
-      <nav className="navlinks"><Link href="/">Overview</Link><Link className="active" href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></nav>
+      <nav className="navlinks"><Link href="/">Overview</Link><Link className="active" href="/ipos">IPO Calendar</Link><Link href="/ipo-gmp">GMP</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></nav>
       <Link className="btn" href="/">Home ↗</Link>
     </div></header>
     <main className="shell">
-      <section className="pagehero"><div className="eyebrow">◷ &nbsp; PRIMARY MARKET TRACKER</div><h1>IPO Calendar & Research</h1>
-        <p>Open, upcoming and recently closed IPOs in one clean view. Compare issue terms, subscription status, reported GMP and actual listing outcomes where verified.</p>
+      <section className="pagehero"><div className="eyebrow">◷ &nbsp; PRIMARY MARKET TRACKER</div><h1>IPO Calendar & Live Tracker</h1>
+        <p>Find Mainboard and SME IPO records with issue terms, subscription data and reported GMP in a clean, mobile-friendly view. Values are shown only when the source provides them.</p>
       </section>
-      <div className="trustband ipo-freshness"><div><strong>{all.length ? "Public IPO feed connected" : "IPO feed temporarily unavailable"}</strong><p>Source timestamp: {updated} IST · Site cache refresh: every 30 minutes. Subscription and reported GMP are supplied through EJI API when available; missing values remain unpublished rather than guessed.</p></div><span className="outline-note">Latest 4 closed IPOs only</span></div>
-      <Section title="Open IPOs" subtitle="Currently accepting applications, based on source status" items={open}/>
-      <Section title="Upcoming IPOs" subtitle="Announced issues with opening and closing dates" items={upcoming}/>
-      <Section title="Recently Closed IPOs" subtitle="Latest four closed issues only; listing outcomes shown when published" items={closed} closed/>
+      <div className="trustband ipo-freshness"><div><strong>{issues.length ? "IPO source feed connected" : "IPO feed temporarily unavailable"}</strong><p>Latest source timestamp: {updated} IST. Subscription and reported GMP are supplied through EJI API when available; missing fields are not filled with estimates.</p></div><span className="outline-note">{issues.length} source records</span></div>
+      <IpoDashboard issues={issues} updated={updated}/>
       <section className="prose ipo-method">
-        <h2>Subscription data source and coverage</h2>
-        <p>Subscription figures are sourced from NSE data through EJI API. BSE-only issues and bids placed on BSE may be missing; SME category-wise subscription multiples may also be unavailable. Check the relevant exchange disclosure for the latest official position.</p>
-        <h2>Reported GMP and its history</h2>
-        <p>Tap “GMP history” in an IPO row to see dated observations, source attribution and the last update time. GMP is not an official NSE or BSE price and is not a listing forecast. IPOScope identifies the reported source and timestamp where available. If a source value is missing, the site displays “Not reported” rather than inventing a figure.</p>
-        <h2>Research status</h2>
-        <p>Company research signals will be published only after reviewing offer documents, business history, audited financials, debt, valuation, risks and relevant market data. Until that evidence is recorded, the status remains “Evidence review pending”; no automatic buy/sell instruction is issued.</p>
-        <p>Data source for IPO issue facts: <a href="https://rahulgokhale.in/api/" target="_blank" rel="noopener noreferrer">public IPO feed documentation</a>. Verify dates, issue terms and listing outcomes against the issuer and exchange disclosures. Information is educational and may be delayed or incomplete.</p>
+        <h2>Reported GMP and its limitations</h2>
+        <p>GMP is an unofficial grey-market indication, not an NSE or BSE-published price and not a reliable listing forecast. IPOScope displays it only as a reported third-party observation with source and update time where available. It is not a recommendation, and no return is promised. If the source value is missing, the page shows “Not reported”.</p>
+        <h2>Subscription data coverage</h2>
+        <p>Subscription figures are supplied by the connected data provider when available. Coverage can differ by exchange, issue and investor category. Check the relevant exchange disclosure for the latest official position.</p>
+        <h2>Verify original documents</h2>
+        <p>Always verify issue dates, price bands, lot sizes and financial disclosures against the issuer's offer document and official exchange disclosures. Data can be delayed, incomplete or corrected by its original publisher.</p>
+        <p><Link className="textlink" href="/methodology">Read our data standards and methodology →</Link></p>
       </section>
     </main>
-    <footer className="footer"><div className="shell footer-bottom"><span>© {new Date().getFullYear()} IPOScope India</span><span>Educational information · Not an investment recommendation</span></div></footer>
+    <footer className="footer"><div className="shell footer-bottom"><span>© {new Date().getFullYear()} IPOScope India</span><span>Educational information · Not a recommendation</span></div></footer>
   </>;
 }
