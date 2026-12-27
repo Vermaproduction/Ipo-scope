@@ -64,7 +64,7 @@ async function eji<T>(path: string): Promise<T | null> {
   }
 }
 
-const normalizeName = (value: string) => value.toLowerCase().replace(/\\blimited\\b|\\bltd\\b|\\bprivate\\b|\\bpvt\\b/g, "").replace(/[^a-z0-9]/g, "");
+const normalizeName = (value: string) => value.toLowerCase().replace(/\blimited\b|\bltd\b|\bprivate\b|\bpvt\b/g, "").replace(/[^a-z0-9]/g, "");
 
 async function getEjiFeed(): Promise<IpoFeed | null> {
   const issues = await eji<EjiIssue[]>("/api/ipo?limit=500");
