@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   applicationName: "IPOScope India",
   keywords: ["India IPO", "IPO calendar India", "upcoming IPO India", "IPO GMP", "IPO GMP today", "IPO grey market premium", "Mainboard IPO", "SME IPO"],
   alternates: { canonical: "/" },
+  verification: { google: "UV69geM_ZCw0DVA7zSJ_SdHNU-EIZdTtMQ0jfEDY6Uc" },
   openGraph: { type: "website", locale: "en_IN", siteName: "IPOScope India", title: "IPOScope India — IPO calendar and research", description: "India IPO calendar, issue updates and transparent IPO GMP research." },
   robots: { index: true, follow: true }
 };
