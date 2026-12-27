@@ -19,14 +19,14 @@ export default async function Home() {
     <div className="topbar"><div className="shell"><span><strong>IPOSCOPE INDIA</strong> &nbsp;Independent IPO information workspace</span><span>Research clearly. Verify every number.</span></div></div>
     <header className="header"><div className="shell navrow">
       <Link className="brand" href="/"><span className="brandmark">I</span><span><span className="brandname">IPO<span>Scope</span></span><span className="brandtag">INDIA · MARKET INTELLIGENCE</span></span></Link>
-      <nav className="navlinks"><Link className="active" href="/">Overview</Link><Link href="/ipos">IPO Calendar</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></nav>
+      <nav className="navlinks"><Link className="active" href="/">Overview</Link><Link href="/ipos">IPO Calendar</Link><Link href="/ipo-gmp">GMP</Link><Link href="/research">Research</Link><Link href="/methodology">Methodology</Link></nav>
       <div className="navright"><span className="searchpill">⌕ &nbsp; IPO data</span><Link className="btn" href="/ipos">Explore IPOs <span>↗</span></Link></div>
     </div></header>
     <main>
       <section className="hero"><div className="shell hero-grid">
         <div><div className="eyebrow"><i className="dot"/> India's IPO market, with source links</div>
           <h1>Clarity before<br/>the <em>IPO noise.</em></h1>
-          <p>Explore Mainboard and SME IPOs with issue terms, subscription updates, reported GMP history, clearly labelled estimated-gain calculations and company research notes.</p>
+          <p>Explore Mainboard and SME IPOs with issue terms, subscription updates, source-labelled reported GMP history, subscription updates and company research notes.</p>
           <div className="hero-actions"><Link className="btn" href="/ipos">Explore IPO calendar <span>→</span></Link><Link className="btn secondary" href="/methodology">How our data works</Link></div>
           <div className="hero-note">Independent information platform · No application or investment recommendations</div>
         </div>
