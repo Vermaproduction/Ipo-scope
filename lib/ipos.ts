@@ -73,7 +73,7 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
 
   const gmpRows = await eji<EjiGmp[]>("/api/ipo/gmp?days=90") ?? [];
   const activeOrRecent = issues
-    .filter((x) => x.symbol && (x.status === "open" || x.status === "upcoming" || x.status === "closed"))
+    .filter((x) => x.symbol && (x.status === "open" || x.status === "upcoming" || x.status === "closed" || x.status === "listed"))
     .slice(0, 16);
 
   const detailRows = await Promise.all(activeOrRecent.map(async (issue) => {
