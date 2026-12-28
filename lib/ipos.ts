@@ -77,8 +77,8 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
 
   const detailRows = await Promise.all(activeOrRecent.map(async (issue) => {
     const [subscription, gmpDetail] = await Promise.all([
-      eji<EjiSubscription>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/subscription`),
-      eji<EjiGmpHistory>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/gmp`),
+      eji<EjiSubscription>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/subscription${issue.openDate ? `?openDate=${encodeURIComponent(issue.openDate)}` : ""}`),
+      eji<EjiGmpHistory>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/gmp${issue.openDate ? `?openDate=${encodeURIComponent(issue.openDate)}` : ""}`),
     ]);
     return { symbol: issue.symbol, subscription, gmpDetail };
   }));
