@@ -15,6 +15,7 @@ function Subscription({ ipo }: { ipo: IpoRecord }) {
     <b>{sub?.total != null ? Number(sub.total).toFixed(2)+"x" : "—"}</b>
     <small>QIB {value(sub?.qib)} · NII {value(sub?.nii)} · Retail {value(sub?.retail)}</small>
     <small>{sub?.source || "Source unavailable"}{sub?.updated_at ? " · "+new Date(sub.updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST" : ""}</small>
+    {sub?.history?.length ? <details><summary>Subscription history ({sub.history.length})</summary><ul>{sub.history.slice().reverse().map((h,i)=><li key={i}>{new Date(h.date).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST — {h.total == null ? "—" : Number(h.total).toFixed(2)+"x"}</li>)}</ul></details> : null}
   </div>;
 }
 function Gmp({ ipo }: { ipo: IpoRecord }) {
