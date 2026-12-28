@@ -16,7 +16,7 @@ export type IpoRecord = {
   about?: string | null;
   prospectus?: { rhp?: string | null; drhp?: string | null } | null;
   documents?: Array<{ kind?: string; title?: string; filed_on?: string; url?: string }> | null;
-  subscription?: { qib?: number | string; nii?: number | string; retail?: number | string; total?: number | string; updated_at?: string; source?: string } | null;
+  subscription?: { qib?: number | string; nii?: number | string; retail?: number | string; total?: number | string; updated_at?: string; source?: string; history?: Array<{ date: string; total?: number | string }> } | null;
   gmp?: { value?: number; source?: string; updated_at?: string; history?: Array<{ date: string; value: number; source?: string }> } | null;
   listing_price?: number | null;
   listing_gain_percent?: number | null;
@@ -40,7 +40,8 @@ type EjiIssue = {
   source?: string; onNse?: boolean; asOf?: string; documents?: { rhp?: string; drhp?: string };
 };
 type EjiCategory = { code?: string; times?: number | null };
-type EjiSubscription = { asOf?: string; totalTimes?: number; categories?: EjiCategory[] };
+type EjiSubscriptionSnapshot = { asOf?: string; totalTimes?: number; categories?: EjiCategory[] };
+type EjiSubscription = EjiSubscriptionSnapshot | EjiSubscriptionSnapshot[];
 type EjiGmp = { symbol?: string | null; name?: string; gmp?: number | null; asOf?: string; source?: string };
 type EjiGmpHistory = { latest?: { gmp?: number | null; asOf?: string; source?: string }; history?: Array<{ gmp?: number | null; asOf?: string; source?: string }> };
 
@@ -77,10 +78,14 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
 
   const detailRows = await Promise.all(activeOrRecent.map(async (issue) => {
     const [subscription, gmpDetail] = await Promise.all([
-      eji<EjiSubscription>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/subscription${issue.openDate ? `?openDate=${encodeURIComponent(issue.openDate)}` : ""}`),
+      eji<EjiSubscription>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/subscription?history=true${issue.openDate ? `&openDate=${encodeURIComponent(issue.openDate)}` : ""}`),
       eji<EjiGmpHistory>(`/api/ipo/${encodeURIComponent(issue.symbol!)}/gmp${issue.openDate ? `?openDate=${encodeURIComponent(issue.openDate)}` : ""}`),
     ]);
-    return { symbol: issue.symbol, subscription, gmpDetail };
+    const subscriptionRows = (Array.isArray(subscription) ? subscription : subscription ? [subscription] : [])
+      .slice()
+      .sort((a, b) => new Date(a.asOf ?? 0).getTime() - new Date(b.asOf ?? 0).getTime());
+    const latestSubscription = subscriptionRows.at(-1) ?? null;
+    return { symbol: issue.symbol, subscription: latestSubscription, subscriptionHistory: subscriptionRows, gmpDetail };
   }));
 
   const details = new Map(detailRows.map((x) => [x.symbol, x]));
@@ -100,6 +105,10 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
     })).filter((h) => h.date);
     const categories = detail?.subscription?.categories ?? [];
     const category = (code: string) => categories.find((c) => c.code === code)?.times;
+    const subscriptionHistory = (detail?.subscriptionHistory ?? []).map((row) => ({
+      date: row.asOf ?? "",
+      total: row.totalTimes,
+    })).filter((row) => row.date);
     const status = x.status === "closed" ? "awaiting" : x.status;
     return {
       id: x.symbol ?? `${normalizeName(x.company ?? "ipo")}-${index}`,
@@ -121,6 +130,7 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
         total: detail.subscription.totalTimes ?? x.subscriptionTimes,
         updated_at: detail.subscription.asOf,
         source: "NSE",
+        history: subscriptionHistory,
       } : (x.subscriptionTimes != null ? { total: x.subscriptionTimes, source: "NSE" } : null),
       gmp: gmpValue == null ? null : {
         value: gmpValue,
