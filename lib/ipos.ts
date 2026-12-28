@@ -36,8 +36,8 @@ type EjiIssue = {
   symbol?: string | null; company?: string; segment?: string; status?: string;
   openDate?: string; closeDate?: string; allotmentDate?: string; listingDate?: string;
   priceBandLow?: number; priceBandHigh?: number; issuePrice?: number;
-  lotSize?: number; minInvestment?: number; subscriptionTimes?: number;
-  source?: string; onNse?: boolean; documents?: { rhp?: string; drhp?: string };
+  lotSize?: number; minInvestment?: number; issueSizeCr?: number; issueSizeText?: string; subscriptionTimes?: number;
+  source?: string; onNse?: boolean; asOf?: string; documents?: { rhp?: string; drhp?: string };
 };
 type EjiCategory = { code?: string; times?: number | null };
 type EjiSubscription = { asOf?: string; totalTimes?: number; categories?: EjiCategory[] };
