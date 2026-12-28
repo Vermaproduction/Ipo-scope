@@ -113,6 +113,7 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
       issue_price: { max: x.issuePrice ?? x.priceBandHigh ?? null },
       lot_size: x.lotSize ?? null,
       min_investment: x.minInvestment ?? null,
+      issue_size: x.issueSizeCr ?? null,
       dates: { open: x.openDate ?? null, close: x.closeDate ?? null, allotment: x.allotmentDate ?? null, listing: x.listingDate ?? null },
       prospectus: { rhp: x.documents?.rhp ?? null, drhp: x.documents?.drhp ?? null },
       subscription: detail?.subscription ? {
@@ -125,13 +126,13 @@ async function getEjiFeed(): Promise<IpoFeed | null> {
         value: gmpValue,
         source: latestGmp?.source ?? listGmp?.source ?? "investorgain.com",
         updated_at: gmpAsOf,
-        history: history?.length ? history : (listGmp ? [{ date: listGmp.asOf ?? "", value: listGmp.gmp ?? 0, source: listGmp.source }] : []),
+        history: history?.length ? history : (listGmp?.gmp != null && listGmp.asOf ? [{ date: listGmp.asOf, value: listGmp.gmp, source: listGmp.source }] : []),
       },
     };
   });
 
   return {
-    meta: { updated_at: new Date().toISOString(), count: { issues: mapped.length }, terms: "EJI API; issue and subscription data sourced from NSE. GMP is unofficial and sourced from InvestorGain." },
+    meta: { updated_at: [...mapped.flatMap((x) => [x.subscription?.updated_at, x.gmp?.updated_at]), ...issues.map((x) => x.asOf)].filter((x): x is string => Boolean(x)).sort().at(-1), count: { issues: mapped.length }, terms: "EJI API; issue and subscription data sourced from NSE. GMP is unofficial and sourced from InvestorGain." },
     issues: mapped,
   };
 }
